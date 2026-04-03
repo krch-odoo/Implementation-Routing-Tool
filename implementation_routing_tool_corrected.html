@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Implementation Routing Decision Tree</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 2rem;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .progress {
+            color: #95a5a6;
+            font-size: 13px;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        
+        button {
+            padding: 1rem;
+            text-align: left;
+            border: 1px solid #ecf0f1;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        button:hover {
+            border-color: #3498db;
+            background: #ecf7ff;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .button-title {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .button-description {
+            color: #95a5a6;
+            font-size: 13px;
+        }
+        
+        .back-button {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 1.5rem;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #ecf0f1;
+            background: transparent;
+            border-radius: 8px;
+            color: #7f8c8d;
+            transition: all 0.2s;
+        }
+        
+        .back-button:hover {
+            background: #f8f9fa;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        
+        .result-rationale {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .impact-box {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #ecf0f1;
+            margin-bottom: 1rem;
+        }
+        
+        .impact-label {
+            color: #7f8c8d;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .impact-text {
+            color: #2c3e50;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .brief-template {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #ecf0f1;
+        }
+        
+        .brief-header {
+            color: #7f8c8d;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .brief-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .brief-column h3 {
+            color: #2c3e50;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .brief-column ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .brief-column li {
+            color: #7f8c8d;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        
+        .brief-note {
+            padding-top: 1rem;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .next-steps {
+            margin-top: 1.5rem;
+        }
+        
+        .next-steps h3 {
+            color: #7f8c8d;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .next-steps ol {
+            margin-left: 1.5rem;
+        }
+        
+        .next-steps li {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 0.5rem;
+        }
+        
+        .reset-button {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 1.5rem;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #ecf0f1;
+            background: transparent;
+            border-radius: 8px;
+            color: #7f8c8d;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .reset-button:hover {
+            background: #f8f9fa;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .start-button {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 16px;
+            border: 1px solid #3498db;
+            background: #3498db;
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .start-button:hover {
+            background: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            h2 {
+                font-size: 16px;
+            }
+            
+            .brief-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="screen-start">
+            <h1>Implementation Routing Guide</h1>
+            <p class="subtitle">Route new implementations to maximize MRR growth and account trajectory. Internal team for retention-focused builds. Partners for speed, scale, and strategic account positioning.</p>
+            <button class="start-button" onclick="showQuestion('complexity')">Start assessment →</button>
+        </div>
+
+        <!-- Complexity Question -->
+        <div id="screen-complexity" class="hidden">
+            <div class="progress">Step 1 of 3</div>
+            <h2>What's the implementation complexity?</h2>
+            <p class="description">Consider custom modules, developments, and extent of configuration needed beyond standard Odoo setup.</p>
+            <div class="button-group">
+                <button onclick="setComplexity('low')">
+                    <div class="button-title">Low complexity</div>
+                    <div class="button-description">Standard config, minimal custom development</div>
+                </button>
+                <button onclick="setComplexity('medium')">
+                    <div class="button-title">Medium complexity</div>
+                    <div class="button-description">Some custom modules, moderate configuration</div>
+                </button>
+                <button onclick="setComplexity('high')">
+                    <div class="button-title">High complexity</div>
+                    <div class="button-description">Heavy custom development, intricate integrations</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Timeline Question -->
+        <div id="screen-timeline" class="hidden">
+            <div class="progress">Step 2 of 3</div>
+            <h2>What's the timeline urgency?</h2>
+            <p class="description">Internal team has ~3–4 week assignment windows. Partners can flex resources to meet firmer deadlines.</p>
+            <div class="button-group">
+                <button onclick="setTimeline('low')">
+                    <div class="button-title">Low urgency</div>
+                    <div class="button-description">6+ weeks available, flexible timeline</div>
+                </button>
+                <button onclick="setTimeline('medium')">
+                    <div class="button-title">Medium urgency</div>
+                    <div class="button-description">3–6 weeks, some flexibility</div>
+                </button>
+                <button onclick="setTimeline('high')">
+                    <div class="button-title">High urgency</div>
+                    <div class="button-description">Less than 3 weeks, fixed go-live date</div>
+                </button>
+            </div>
+            <button class="back-button" onclick="showQuestion('complexity')">← Back</button>
+        </div>
+
+        <!-- Budget Question -->
+        <div id="screen-budget" class="hidden">
+            <div class="progress">Step 3 of 3</div>
+            <h2>Budget for implementation services?</h2>
+            <p class="description">Internal team requires additional success pack purchase if client already bought one. Partners will trial-scope work to earn the engagement.</p>
+            <div class="button-group">
+                <button onclick="setBudget('has')">
+                    <div class="button-title">Has budget</div>
+                    <div class="button-description">Client willing to purchase success pack or partner services</div>
+                </button>
+                <button onclick="setBudget('no')">
+                    <div class="button-title">Limited/no budget</div>
+                    <div class="button-description">Already purchased pack, hesitant on additional spend</div>
+                </button>
+                <button onclick="setBudget('uncertain')">
+                    <div class="button-title">Uncertain</div>
+                    <div class="button-description">Not discussed yet, need to understand appetite</div>
+                </button>
+            </div>
+            <button class="back-button" onclick="showQuestion('timeline')">← Back</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="screen-result" class="hidden">
+            <div class="progress">Recommendation</div>
+
+            <!-- Internal Result -->
+            <div id="result-internal" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-title">Internal success pack</div>
+                        <div class="badge">Recommended</div>
+                    </div>
+                    <p class="result-rationale" id="internal-rationale"></p>
+                    
+                    <div class="impact-box">
+                        <div class="impact-label">MRR & account impact</div>
+                        <div class="impact-text">Direct relationship strengthens adoption & engagement. Builds foundation for expansion (additional modules, Odoo.sh, user growth). Higher long-term NRR through better product alignment and internal advocacy.</div>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Next Steps</h3>
+                    <ol>
+                        <li>Confirm client need & scope with implementation contact</li>
+                        <li>Ensure success pack budget is approved on client side</li>
+                        <li>Brief implementation team on timeline & key requirements</li>
+                        <li>Align on kickoff, resource allocation, and success metrics</li>
+                        <li>Schedule QBR post go-live for expansion conversations</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Partner Result -->
+            <div id="result-partner" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-title">Partner implementer</div>
+                        <div class="badge">Recommended</div>
+                    </div>
+                    <p class="result-rationale" id="partner-rationale"></p>
+                    
+                    <div class="impact-box">
+                        <div class="impact-label">MRR & account impact</div>
+                        <div class="impact-text">Partner absorbs delivery complexity & timeline risk. Fast time-to-value → quicker annual conversion (if monthly) & Odoo.sh upsell at renewal. You maintain relationship for expansion post-launch. Multi-year contracts hand off to CS-Indirect (locked retention).</div>
+                    </div>
+                </div>
+
+                <div class="brief-template">
+                    <div class="brief-header">Brief partnership team with</div>
+                    <div class="brief-grid">
+                        <div class="brief-column">
+                            <h3>Company info</h3>
+                            <ul>
+                                <li>Location</li>
+                                <li>Company size</li>
+                                <li>Industry</li>
+                            </ul>
+                        </div>
+                        <div class="brief-column">
+                            <h3>Project scope</h3>
+                            <ul>
+                                <li>Complexity level</li>
+                                <li>Timeline/go-live date</li>
+                                <li>Budget appetite</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="brief-note"><strong>Partnership team will</strong> match 1–3 partner recommendations based on fit, availability, and tier. Client connects directly and can trial-scope work.</div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Your Next Steps</h3>
+                    <ol>
+                        <li>Gather company & project details above</li>
+                        <li>Reach out to partnership team with context</li>
+                        <li>Share client the partner page (odoo.com/partners) for self-exploration</li>
+                        <li>Position as: "We have expert partners in your region who specialize in your use case"</li>
+                        <li>Once client picks partner, stay engaged for expansion post go-live</li>
+                    </ol>
+                </div>
+            </div>
+
+            <button class="reset-button" onclick="reset()">Try another scenario</button>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            complexity: null,
+            timeline: null,
+            budget: null
+        };
+
+        function showQuestion(screen) {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-complexity').classList.add('hidden');
+            document.getElementById('screen-timeline').classList.add('hidden');
+            document.getElementById('screen-budget').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            
+            if (screen === 'complexity') {
+                document.getElementById('screen-complexity').classList.remove('hidden');
+            } else if (screen === 'timeline') {
+                document.getElementById('screen-timeline').classList.remove('hidden');
+            } else if (screen === 'budget') {
+                document.getElementById('screen-budget').classList.remove('hidden');
+            }
+        }
+
+        function setComplexity(level) {
+            state.complexity = level;
+            showQuestion('timeline');
+        }
+
+        function setTimeline(level) {
+            state.timeline = level;
+            showQuestion('budget');
+        }
+
+        function setBudget(level) {
+            state.budget = level;
+            showResult();
+        }
+
+        function showResult() {
+            document.getElementById('screen-complexity').classList.add('hidden');
+            document.getElementById('screen-timeline').classList.add('hidden');
+            document.getElementById('screen-budget').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            
+            let recommendation = 'partner';
+            let rationale = '';
+            
+            // High complexity almost always = partner
+            if (state.complexity === 'high') {
+                recommendation = 'partner';
+            } 
+            // High timeline urgency = partner
+            else if (state.timeline === 'high') {
+                recommendation = 'partner';
+            } 
+            // Medium complexity + high/medium timeline = partner
+            else if (state.complexity === 'medium' && (state.timeline === 'medium' || state.timeline === 'high')) {
+                recommendation = 'partner';
+            }
+            // Low complexity + flexible timeline + budget = internal
+            else if (state.complexity === 'low' && state.timeline === 'low' && (state.budget === 'has' || state.budget === 'uncertain')) {
+                recommendation = 'internal';
+            }
+            // Low complexity + medium timeline + budget = internal
+            else if (state.complexity === 'low' && state.timeline === 'medium' && (state.budget === 'has' || state.budget === 'uncertain')) {
+                recommendation = 'internal';
+            }
+            // Everything else = partner
+            else {
+                recommendation = 'partner';
+            }
+
+            // Generate rationale
+            if (recommendation === 'internal') {
+                if (state.complexity === 'low' && state.timeline === 'low') {
+                    rationale = 'Low complexity and flexible timeline align perfectly with internal team capacity. This is your sweet spot for building deeper client relationships and positioning for expansion.';
+                } else if (state.complexity === 'low' && state.timeline === 'medium') {
+                    rationale = 'Low complexity fits well within your ~3–4 week assignment window. Internal team can deliver with room to spare and maintain direct relationship for growth.';
+                }
+            } else {
+                if (state.timeline === 'high') {
+                    rationale = 'High urgency exceeds internal team capacity (~3–4 week assignment windows). Partners can staff flexibly and meet the aggressive deadline without overloading your team.';
+                } else if (state.complexity === 'high' && state.timeline === 'low') {
+                    rationale = 'High complexity requires specialized resources and delivery expertise that partners bring. Even with a flexible timeline, partner ensures quality execution without overloading your internal team.';
+                } else if (state.complexity === 'high' && state.timeline === 'medium') {
+                    rationale = 'High complexity + medium timeline creates risk for internal resources. Partner absorbs delivery complexity without impacting your other renewals and upsells.';
+                } else if (state.complexity === 'high' && state.budget === 'no') {
+                    rationale = 'High complexity + limited budget = partners step in. They trial-scope work to earn engagement and can flex resourcing to fit client needs.';
+                } else if (state.complexity === 'low' && state.budget === 'no') {
+                    rationale = 'Even with low complexity, budget constraints make partners attractive. Partners will trial-scope and work to earn the deal; internal requires another pack purchase.';
+                } else if (state.complexity === 'medium' && state.timeline === 'medium') {
+                    rationale = 'Medium complexity + medium timeline is tight for internal resources. Partner ensures on-time delivery without overloading your team.';
+                } else if (state.budget === 'uncertain') {
+                    rationale = 'Budget uncertain? Partner trial-scope approach lets client test fit before committing spend. Low-risk entry point that often converts.';
+                }
+            }
+
+            document.getElementById('internal-rationale').textContent = rationale;
+            document.getElementById('partner-rationale').textContent = rationale;
+            
+            document.getElementById('result-internal').classList.toggle('hidden', recommendation !== 'internal');
+            document.getElementById('result-partner').classList.toggle('hidden', recommendation !== 'partner');
+        }
+
+        function reset() {
+            state.complexity = null;
+            state.timeline = null;
+            state.budget = null;
+            document.getElementById('screen-start').classList.remove('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
