@@ -1,8 +1,416 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<title>Routing Tool</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Implementation Routing Decision Tree</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 2rem 1rem; }
+        .container { max-width: 700px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); padding: 2rem; }
+        h1 { color: #2c3e50; margin-bottom: 0.5rem; font-size: 24px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 1.5rem; line-height: 1.6; }
+        .progress { color: #95a5a6; font-size: 13px; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+        h2 { color: #2c3e50; font-size: 18px; margin-bottom: 0.5rem; }
+        .description { color: #7f8c8d; font-size: 14px; margin-bottom: 1.5rem; line-height: 1.6; }
+        .button-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+        button { padding: 1rem; text-align: left; border: 1px solid #ecf0f1; background: white; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 15px; font-weight: 500; }
+        button:hover { border-color: #3498db; background: #ecf7ff; }
+        button:active { transform: scale(0.98); }
+        .button-title { color: #2c3e50; font-weight: 600; margin-bottom: 4px; }
+        .button-description { color: #95a5a6; font-size: 13px; }
+        .back-button { width: 100%; padding: 0.75rem; margin-top: 1.5rem; font-size: 14px; border: 1px solid #ecf0f1; background: transparent; color: #7f8c8d; }
+        .back-button:hover { background: #f8f9fa; }
+        .result-card { background: #f8f9fa; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .result-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 1rem; }
+        .result-title { font-size: 20px; font-weight: 600; color: #2c3e50; }
+        .badge { background: #e3f2fd; color: #1976d2; font-size: 12px; padding: 4px 12px; border-radius: 6px; font-weight: 600; }
+        .result-rationale { color: #7f8c8d; font-size: 14px; line-height: 1.6; margin-bottom: 1rem; }
+        .impact-box { background: white; border-radius: 8px; padding: 1rem; border: 1px solid #ecf0f1; margin-bottom: 1rem; }
+        .impact-label { color: #7f8c8d; font-size: 13px; font-weight: 600; margin-bottom: 0.5rem; }
+        .impact-text { color: #2c3e50; font-size: 14px; line-height: 1.6; }
+        .timeline-note { background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px; padding: 1rem; margin-bottom: 1.5rem; }
+        .timeline-note-text { color: #856404; font-size: 13px; line-height: 1.6; }
+        .pathway-box { background: #f0f8ff; border-left: 4px solid #3498db; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+        .pathway-title { color: #2c3e50; font-size: 13px; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .pathway-text { color: #7f8c8d; font-size: 14px; line-height: 1.6; }
+        .next-steps { margin-top: 1.5rem; }
+        .next-steps h3 { color: #7f8c8d; font-size: 13px; font-weight: 600; margin-bottom: 0.75rem; text-transform: uppercase; }
+        .next-steps ol { margin-left: 1.5rem; }
+        .next-steps li { color: #7f8c8d; font-size: 14px; line-height: 1.8; margin-bottom: 0.5rem; }
+        .reset-button { width: 100%; padding: 0.75rem; margin-top: 1.5rem; font-size: 14px; border: 1px solid #ecf0f1; background: transparent; color: #7f8c8d; }
+        .reset-button:hover { background: #f8f9fa; }
+        .hidden { display: none; }
+        .start-button { width: 100%; padding: 0.75rem; font-size: 16px; border: 1px solid #3498db; background: #3498db; color: white; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .start-button:hover { background: #2980b9; }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <div id="screen-start">
+            <h1>Implementation Routing Guide</h1>
+            <p class="subtitle">Route implementations strategically based on client timeline and capacity. Internal team: 3-4 week lead time + 3-12 month implementation. Partners: can start sooner, scale resources.</p>
+            <button class="start-button" onclick="javascript:showQuestion('deadline');">Start assessment →</button>
+        </div>
+
+        <div id="screen-deadline" class="hidden">
+            <div class="progress">Step 1 of 4</div>
+            <h2>What's the client's go-live deadline?</h2>
+            <p class="description">This is the hard constraint. When does the client need to be live and operational?</p>
+            <div class="button-group">
+                <button onclick="javascript:setDeadline('urgent');">
+                    <div class="button-title">Urgent: Less than 2 months</div>
+                    <div class="button-description">Client must go live in <60 days</div>
+                </button>
+                <button onclick="javascript:setDeadline('medium');">
+                    <div class="button-title">Medium: 2-4 months</div>
+                    <div class="button-description">Go-live window is 60-120 days</div>
+                </button>
+                <button onclick="javascript:setDeadline('flexible');">
+                    <div class="button-title">Flexible: 4+ months</div>
+                    <div class="button-description">Go-live is 120+ days out, flexible timeline</div>
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-leadtime" class="hidden">
+            <div class="progress">Step 2 of 4</div>
+            <h2>Can the client wait for our lead time?</h2>
+            <p class="description">Our internal team needs 3-4 weeks to even begin work. After that, implementation takes 3-12 months depending on complexity.</p>
+            <div class="button-group">
+                <button onclick="javascript:setLeadTime('no');">
+                    <div class="button-title">No, they need to start NOW</div>
+                    <div class="button-description">Cannot wait 3-4 weeks for us to begin</div>
+                </button>
+                <button onclick="javascript:setLeadTime('yes');">
+                    <div class="button-title">Yes, they can wait 3-4 weeks</div>
+                    <div class="button-description">Fine with our lead time to start</div>
+                </button>
+            </div>
+            <button class="back-button" onclick="javascript:showQuestion('deadline');">← Back</button>
+        </div>
+
+        <div id="screen-complexity" class="hidden">
+            <div class="progress">Step 3 of 4</div>
+            <h2>What's the implementation complexity?</h2>
+            <p class="description">Consider custom modules, developments, and extent of configuration beyond standard Odoo setup.</p>
+            <div class="button-group">
+                <button onclick="javascript:setComplexity('low');">
+                    <div class="button-title">Low complexity</div>
+                    <div class="button-description">Standard config, minimal custom development (3-4 months)</div>
+                </button>
+                <button onclick="javascript:setComplexity('medium');">
+                    <div class="button-title">Medium complexity</div>
+                    <div class="button-description">Some custom modules, moderate config (6-9 months)</div>
+                </button>
+                <button onclick="javascript:setComplexity('high');">
+                    <div class="button-title">High complexity</div>
+                    <div class="button-description">Heavy custom development, integrations (9-12+ months)</div>
+                </button>
+            </div>
+            <button class="back-button" onclick="javascript:showQuestion('leadtime');">← Back</button>
+        </div>
+
+        <div id="screen-prior" class="hidden">
+            <div class="progress">Step 4 of 4</div>
+            <h2>Prior implementation history with us?</h2>
+            <p class="description">This clarifies the workflow path (pre-sales, BSA, or partner).</p>
+            <div class="button-group">
+                <button onclick="javascript:setPrior('none');">
+                    <div class="button-title">None</div>
+                    <div class="button-description">First implementation, no prior hours</div>
+                </button>
+                <button onclick="javascript:setPrior('active');">
+                    <div class="button-title">Active hours</div>
+                    <div class="button-description">Client has current Success Pack hours</div>
+                </button>
+                <button onclick="javascript:setPrior('expired');">
+                    <div class="button-title">Expired hours</div>
+                    <div class="button-description">Prior implementation, hours ended</div>
+                </button>
+            </div>
+            <button class="back-button" onclick="javascript:showQuestion('complexity');">← Back</button>
+        </div>
+
+        <div id="screen-result" class="hidden">
+            <div class="progress">Recommendation</div>
+
+            <!-- Internal - Pre-Sales -->
+            <div id="result-internal-presales" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-title">Internal success pack</div>
+                        <div class="badge">Recommended</div>
+                    </div>
+                    <p class="result-rationale" id="presales-rationale"></p>
+                    <div class="timeline-note">
+                        <div class="timeline-note-text"><strong>Timeline:</strong> 3-4 week lead time to start, then estimate 3-12 months to go-live depending on complexity. Make sure client understands this total timeline.</div>
+                    </div>
+                    <div class="impact-box">
+                        <div class="impact-label">MRR & account impact</div>
+                        <div class="impact-text">Direct relationship strengthens adoption & engagement. Builds expansion foundation (modules, Odoo.sh, users). Higher long-term NRR through better product alignment.</div>
+                    </div>
+                </div>
+                <div class="pathway-box">
+                    <div class="pathway-title">Next step: Pre-Sales SOW Process</div>
+                    <div class="pathway-text">Submit SOW ticket to pre-sales team. They gather requirements, scope the project, provide estimate. Implementation team takes over post-approval.</div>
+                </div>
+                <div class="next-steps">
+                    <h3>Next Steps</h3>
+                    <ol>
+                        <li>Set expectation: 3-4 weeks to START, then 3-12 months implementation</li>
+                        <li>Confirm client need & scope, ensure budget approved</li>
+                        <li>Submit SOW ticket via Pre-sales project app (2-day SLA)</li>
+                        <li>Gather requirements: company info, pain points, MVP, exclusions</li>
+                        <li>Pre-sales provides estimate with phased workflows</li>
+                        <li>Implementation team takes over post-approval</li>
+                        <li>Schedule QBR post go-live for expansion</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Internal - BSA -->
+            <div id="result-internal-bsa" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-title">Internal success pack</div>
+                        <div class="badge">Recommended</div>
+                    </div>
+                    <p class="result-rationale" id="bsa-rationale"></p>
+                    <div class="timeline-note">
+                        <div class="timeline-note-text"><strong>Timeline:</strong> Scope estimation ASAP with BSA (days/weeks), then 3-12 months for actual implementation. Verify this fits client's go-live deadline.</div>
+                    </div>
+                    <div class="impact-box">
+                        <div class="impact-label">MRR & account impact</div>
+                        <div class="impact-text">Client already invested in your platform. BSA ensures continuity, leverages database knowledge. Position for expansion (modules, Odoo.sh, users).</div>
+                    </div>
+                </div>
+                <div class="pathway-box">
+                    <div class="pathway-title">Next step: Work with assigned BSA</div>
+                    <div class="pathway-text">Client's BSA is responsible for estimations on new features. They know the database and can scope quickly. No pre-sales involvement needed.</div>
+                </div>
+                <div class="next-steps">
+                    <h3>Next Steps</h3>
+                    <ol>
+                        <li>Confirm client need & scope</li>
+                        <li>Connect with assigned BSA, provide requirements ASAP</li>
+                        <li>BSA scopes work, provides estimate and realistic timeline</li>
+                        <li>Verify estimated timeline meets client's go-live date</li>
+                        <li>Implementation proceeds with BSA</li>
+                        <li>Track for expansion opportunities</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Internal - Expired -->
+            <div id="result-internal-expired" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-title">Internal success pack</div>
+                        <div class="badge">Recommended</div>
+                    </div>
+                    <p class="result-rationale" id="expired-rationale"></p>
+                    <div class="timeline-note">
+                        <div class="timeline-note-text"><strong>Timeline:</strong> Must purchase support pack first (days), then BSA estimates (weeks), then 3-12 months implementation. Verify this fits deadline.</div>
+                    </div>
+                    <div class="impact-box">
+                        <div class="impact-label">MRR & account impact</div>
+                        <div class="impact-text">Client has existing implementation. Support pack enables proper estimation and positions for expansion. Long-term NRR depends on meeting timeline.</div>
+                    </div>
+                </div>
+                <div class="pathway-box">
+                    <div class="pathway-title">Next step: Support Pack Purchase</div>
+                    <div class="pathway-text">Pre-sales won't estimate without understanding existing database. Client must purchase 10-hour (small reconfigs) or 25-hour (full re-estimation) support pack first.</div>
+                </div>
+                <div class="next-steps">
+                    <h3>Next Steps</h3>
+                    <ol>
+                        <li>Discuss support pack purchase (10 or 25 hours)</li>
+                        <li>Once purchased, original BSA conducts full estimation</li>
+                        <li>BSA provides realistic timeline to go-live</li>
+                        <li>Verify timeline meets client deadline</li>
+                        <li>Implementation proceeds with BSA oversight</li>
+                        <li>Position for expansion conversations</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Partner -->
+            <div id="result-partner" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="result-title">Partner implementer</div>
+                        <div class="badge">Recommended</div>
+                    </div>
+                    <p class="result-rationale" id="partner-rationale"></p>
+                    <div class="timeline-note">
+                        <div class="timeline-note-text"><strong>Timeline:</strong> Partner can often start sooner and compress timeline by scaling resources. Discuss timeline expectations early in partner conversations.</div>
+                    </div>
+                    <div class="impact-box">
+                        <div class="impact-label">MRR & account impact</div>
+                        <div class="impact-text">Partner absorbs delivery complexity & timeline risk. Fast time-to-value → quicker annual conversion (if monthly) & Odoo.sh upsell at renewal. You maintain relationship for expansion post-launch.</div>
+                    </div>
+                </div>
+                <div class="pathway-box">
+                    <div class="pathway-title">Next step: Brief partnership team</div>
+                    <div class="pathway-text">Partnership team matches 1-3 recommendations based on fit, availability, and ability to meet client's go-live deadline. Partners can flex resources and accelerate timelines.</div>
+                </div>
+                <div class="next-steps">
+                    <h3>Brief partnership team with</h3>
+                    <ol>
+                        <li><strong>Go-live deadline</strong> (critical)</li>
+                        <li><strong>Company info:</strong> Location, size, industry</li>
+                        <li><strong>Project scope:</strong> Complexity, budget appetite</li>
+                        <li>Partnership team sends 1-3 recommendations</li>
+                        <li>Share partner page (odoo.com/partners) with client</li>
+                        <li>Stay engaged post go-live for expansion</li>
+                    </ol>
+                </div>
+            </div>
+
+            <button class="reset-button" onclick="javascript:reset();">Try another scenario</button>
+        </div>
+    </div>
+
+    <script>
+        var state = { deadline: null, leadtime: null, complexity: null, prior: null };
+
+        function showQuestion(screen) {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-deadline').classList.add('hidden');
+            document.getElementById('screen-leadtime').classList.add('hidden');
+            document.getElementById('screen-complexity').classList.add('hidden');
+            document.getElementById('screen-prior').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            
+            if (screen === 'deadline') {
+                document.getElementById('screen-deadline').classList.remove('hidden');
+            } else if (screen === 'leadtime') {
+                document.getElementById('screen-leadtime').classList.remove('hidden');
+            } else if (screen === 'complexity') {
+                document.getElementById('screen-complexity').classList.remove('hidden');
+            } else if (screen === 'prior') {
+                document.getElementById('screen-prior').classList.remove('hidden');
+            }
+        }
+
+        function setDeadline(d) {
+            state.deadline = d;
+            showQuestion('leadtime');
+        }
+
+        function setLeadTime(l) {
+            state.leadtime = l;
+            showQuestion('complexity');
+        }
+
+        function setComplexity(c) {
+            state.complexity = c;
+            showQuestion('prior');
+        }
+
+        function setPrior(history) {
+            state.prior = history;
+            showResult();
+        }
+
+        function showResult() {
+            document.getElementById('screen-deadline').classList.add('hidden');
+            document.getElementById('screen-leadtime').classList.add('hidden');
+            document.getElementById('screen-complexity').classList.add('hidden');
+            document.getElementById('screen-prior').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            
+            var recommendation = 'partner';
+            var pathway = null;
+            var rationale = '';
+            
+            // Decision logic: urgent deadline or can't wait = partner
+            if (state.deadline === 'urgent' || state.leadtime === 'no') {
+                recommendation = 'partner';
+            }
+            // Medium deadline + can wait + low complexity = might work internal
+            else if (state.deadline === 'medium' && state.leadtime === 'yes' && state.complexity === 'low') {
+                recommendation = 'internal';
+            }
+            // Flexible deadline + can wait + low/medium = internal
+            else if (state.deadline === 'flexible' && state.leadtime === 'yes' && (state.complexity === 'low' || state.complexity === 'medium')) {
+                recommendation = 'internal';
+            }
+            // High complexity almost always = partner
+            else if (state.complexity === 'high') {
+                recommendation = 'partner';
+            }
+            // Default for flexible + can wait = internal
+            else if (state.deadline === 'flexible' && state.leadtime === 'yes') {
+                recommendation = 'internal';
+            }
+            // Everything else = partner
+            else {
+                recommendation = 'partner';
+            }
+
+            // Determine pathway for internal
+            if (recommendation === 'internal') {
+                if (state.prior === 'none') {
+                    pathway = 'presales';
+                    rationale = 'Flexible timeline + can wait 3-4 weeks + low-medium complexity fits internal capacity. Route through pre-sales SOW to scope and estimate properly.';
+                } else if (state.prior === 'active') {
+                    pathway = 'bsa';
+                    rationale = 'Client has active Success Pack with BSA who can estimate quickly and manage implementation. Verify timeline fits go-live deadline.';
+                } else if (state.prior === 'expired') {
+                    pathway = 'expired';
+                    rationale = 'Client has prior implementation. Support pack purchase required for BSA to estimate properly. Verify total timeline (purchase + estimation + implementation) meets deadline.';
+                }
+            }
+
+            // Generate partner rationale
+            if (recommendation === 'partner') {
+                if (state.deadline === 'urgent' && state.leadtime === 'no') {
+                    rationale = 'Urgent deadline + need to start now exceeds internal capacity. Partners can start immediately and scale resources to meet deadline.';
+                } else if (state.deadline === 'urgent') {
+                    rationale = 'Less than 2 months is too tight for internal (3-4 week lead time alone consumes 25% of window). Partner can compress timeline.';
+                } else if (state.leadtime === 'no') {
+                    rationale = 'Client cannot wait 3-4 weeks for us to start. Partner can begin immediately and provide faster time-to-value.';
+                } else if (state.complexity === 'high') {
+                    rationale = 'High complexity (9-12+ months) requires specialized partner resources and parallel work streams internal team cannot support.';
+                } else if (state.deadline === 'medium' && state.complexity === 'medium') {
+                    rationale = 'Medium timeline + medium complexity tight for internal capacity. Partner can staff flexibly to meet deadline without impacting other projects.';
+                } else {
+                    rationale = 'Partner best positioned to deliver this implementation within timeline and quality standards.';
+                }
+            }
+
+            document.getElementById('presales-rationale').textContent = rationale;
+            document.getElementById('bsa-rationale').textContent = rationale;
+            document.getElementById('expired-rationale').textContent = rationale;
+            document.getElementById('partner-rationale').textContent = rationale;
+            
+            var showPresales = (recommendation === 'internal' && pathway === 'presales');
+            var showBsa = (recommendation === 'internal' && pathway === 'bsa');
+            var showExpired = (recommendation === 'internal' && pathway === 'expired');
+            var showPartner = (recommendation === 'partner');
+
+            document.getElementById('result-internal-presales').classList.toggle('hidden', !showPresales);
+            document.getElementById('result-internal-bsa').classList.toggle('hidden', !showBsa);
+            document.getElementById('result-internal-expired').classList.toggle('hidden', !showExpired);
+            document.getElementById('result-partner').classList.toggle('hidden', !showPartner);
+        }
+
+        function reset() {
+            state.deadline = null;
+            state.leadtime = null;
+            state.complexity = null;
+            state.prior = null;
+            document.getElementById('screen-start').classList.remove('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
+
+
 <h1>Implementation Routing Tool</h1>
 </body>
 </html> <!DOCTYPE html>
